@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Какой ты персонаж из «Духа моей общаги»?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 40px 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #a78bfa, #f472b6);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            font-size: 12px;
+            opacity: 0.6;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .question-card {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s;
+        }
+        .question-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(167, 139, 250, 0.4);
+        }
+        .question-card.answered {
+            border-color: rgba(167, 139, 250, 0.35);
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            font-size: 14px;
+            line-height: 1.3;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .option:hover {
+            background: rgba(167, 139, 250, 0.15);
+            border-color: rgba(167, 139, 250, 0.4);
+        }
+        .option.selected {
+            background: rgba(167, 139, 250, 0.25);
+            border-color: #a78bfa;
+            transform: scale(1.01);
+        }
+        .radio {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            pointer-events: none;
+        }
+        .option.selected .radio {
+            border-color: #a78bfa;
+            background: #a78bfa;
+        }
+        .option.selected .radio::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+        }
+        .option-text {
+            flex: 1;
+            pointer-events: none;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #a78bfa, #f472b6);
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.5px;
+        }
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(167, 139, 250, 0.5);
+        }
+        .btn-submit:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .result-block {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            text-align: center;
+        }
+        .result-block.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-image {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(167, 139, 250, 0.6);
+            background: rgba(0, 0, 0, 0.3);
+            display: block;
+        }
+        .result-image-fallback {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: rgba(167, 139, 250, 0.15);
+            border: 3px solid rgba(167, 139, 250, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            line-height: 1;
+        }
+        .result-name {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .result-desc {
+            font-size: 15px;
+            line-height: 1.6;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        .breakdown {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 14px;
+            text-align: left;
+            font-size: 13px;
+        }
+        .breakdown-title {
+            opacity: 0.6;
+            margin-bottom: 10px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .breakdown-row:last-child { border-bottom: none; }
+        .breakdown-row.winner {
+            font-weight: 700;
+            color: #a78bfa;
+        }
+        .breakdown-pct {
+            opacity: 0.7;
+            font-variant-numeric: tabular-nums;
+        }
+        .breakdown-row.winner .breakdown-pct {
+            opacity: 1;
+        }
+        .btn-restart {
+            padding: 12px 30px;
+            margin-top: 20px;
+            border: 2px solid #a78bfa;
+            border-radius: 14px;
+            background: transparent;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .btn-restart:hover {
+            background: #a78bfa;
+            color: #0f0c29;
+        }
+        @media (max-width: 600px) {
+            .quiz-container { padding: 24px 16px; }
+            h1 { font-size: 22px; }
+            .question-text { font-size: 15px; }
+            .option { font-size: 13px; padding: 10px 12px; }
+            .result-image, .result-image-fallback { width: 140px; height: 140px; }
+            .result-image-fallback { font-size: 60px; }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <h1>Какой ты персонаж из «Духа моей общаги»?</h1>
+    <p class="subtitle">21 вопрос о характере, стиле и жизненных принципах</p>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text">Отвечено: <span id="answeredCount">0</span> из 21</div>
+
+    <div id="questionsContainer"></div>
+
+    <button class="btn-submit" id="submitBtn" disabled>Узнать результат</button>
+
+    <div class="result-block" id="resultBlock">
+        <div id="resultImageContainer"></div>
+        <div class="result-name" id="resultName"></div>
+        <div class="result-desc" id="resultDesc"></div>
+        <div class="breakdown" id="breakdown"></div>
+        <button class="btn-restart" id="restartBtn">Пройти заново</button>
+    </div>
+</div>
+
+<script>
+    // Персонажи. В поле image можно указать прямую ссылку на картинку.
+    // Если ссылка не загрузится, будет показан эмодзи.
+    const characters = {
+        olezha: {
+            name: "Олежа (Олегсей Душнов)",
+            emoji: "👻",
+            image: "", // вставьте сюда ссылку на арт Олежи
+            desc: "Застенчивый призрак студента, в прошлом — главный заучка универа. Тревожный, умный, перфекционист. Любит учиться, но иногда слишком сильно погружается в свои мысли. Верный друг, хотя и не всегда это показывает."
+        },
+        dima: {
+            name: "Дима (Дмитрий Побрацкий)",
+            emoji: "🎸",
+            image: "", // вставьте сюда ссылку на арт Димы
+            desc: "Беспечный студент, мечтающий стать рок-звездой. Творческий, импульсивный, душа компании. Может быть безответственным, но умеет зажечь и поддержать. Живёт моментом и не любит загоняться."
+        },
+        anton: {
+            name: "Антон (Антон Звёздочкин)",
+            emoji: "📚",
+            image: "", // вставьте сюда ссылку на арт Антона
+            desc: "Лидер, педант и скептик. Логичный, амбициозный, всегда знает, чего хочет. Любит порядок и контроль. Решает проблемы разговорами, но иногда бывает слишком прямолинейным. Настоящий ENTJ."
+        },
+        olya: {
+            name: "Оля (Ольга Душнова)",
+            emoji: "💃",
+            image: "", // вставьте сюда ссылку на арт Оли
+            desc: "Младшая сестра Олежи. Феминистка, кокетливая и смелая. Эмоциональная, любит внимание, но при этом независимая и сильная. Не боится выражать себя и идти против стереотипов."
+        },
+        diplomat: {
+            name: "Дипломатор",
+            emoji: "🗣️",
+            image: "", // вставьте сюда ссылку на арт Дипломатора
+            desc: "Харизматичный лидер мнений. Решает проблемы исключительно разговорами, умеет убеждать и вести за собой. Иногда использует складной стул, но чаще — дар убеждения. Борец за справедливость."
+        },
+        ilya: {
+            name: "Илья Петровский",
+            emoji: "🔥",
+            image: "", // вставьте сюда ссылку на арт Ильи
+            desc: "Бунтарь и импульсивный творческий человек. Живёт моментом, не задумывается о последствиях. Может быть агрессивным, но в душе — ранимый и ищущий себя. Настоящий ISFP."
+        }
+    };
+
+    const questions = [
+        { text: "Как ты обычно проводишь свободное время?", options: [
+            { text: "Учусь, читаю или смотрю что-то полезное", char: "olezha" },
+            { text: "Тусуюсь с друзьями или играю на гитаре", char: "dima" },
+            { text: "Планирую дела и навожу порядок", char: "anton" },
+            { text: "Хожу по магазинам или зависаю в соцсетях", char: "olya" }
+        ]},
+        { text: "Твой стиль одежды — это...", options: [
+            { text: "Удобно и практично, главное — не выделяться", char: "olezha" },
+            { text: "Ярко, творчески, возможно, с рок-элементами", char: "dima" },
+            { text: "Строго, со вкусом, всё отглажено", char: "anton" },
+            { text: "Смело, подчёркивает фигуру, я люблю внимание", char: "olya" }
+        ]},
+        { text: "Как ты относишься к учёбе?", options: [
+            { text: "Учёба — моя жизнь, я не могу без новых знаний", char: "olezha" },
+            { text: "Учусь, когда надо, но главное — не завалить сессию", char: "dima" },
+            { text: "Учёба — это ступенька к успеху, я всё планирую", char: "anton" },
+            { text: "Учёба не главное, важно найти себя", char: "olya" }
+        ]},
+        { text: "Что для тебя важнее всего в дружбе?", options: [
+            { text: "Надёжность и поддержка в трудную минуту", char: "olezha" },
+            { text: "Веселье и общие интересы", char: "dima" },
+            { text: "Взаимное уважение и честность", char: "anton" },
+            { text: "Эмоциональная близость и понимание", char: "olya" }
+        ]},
+        { text: "Как ты реагируешь на конфликты?", options: [
+            { text: "Стараюсь избежать, ухожу в себя", char: "olezha" },
+            { text: "Могу вспылить, но быстро отхожу", char: "ilya" },
+            { text: "Решаю спокойно, аргументируя свою позицию", char: "diplomat" },
+            { text: "Ищу компромисс, стараюсь всех помирить", char: "anton" }
+        ]},
+        { text: "Твой идеальный вечер — это...", options: [
+            { text: "Дома, в наушниках, с интересной книгой", char: "olezha" },
+            { text: "Концерт, вечеринка или посиделки с друзьями", char: "dima" },
+            { text: "Спокойный ужин и обсуждение планов", char: "anton" },
+            { text: "Свидание или шопинг с подругой", char: "olya" }
+        ]},
+        { text: "Какая музыка тебе ближе?", options: [
+            { text: "Спокойная, инструментальная, для учёбы", char: "olezha" },
+            { text: "Рок, панк, что-то энергичное", char: "dima" },
+            { text: "Классика или что-то статусное", char: "anton" },
+            { text: "Попса, R&B, то, что на слуху", char: "olya" }
+        ]},
+        { text: "Как ты относишься к мистике и паранормальному?", options: [
+            { text: "Верю, сам сталкивался", char: "olezha" },
+            { text: "Скептик, не верю, пока не увижу", char: "anton" },
+            { text: "Интересно, но скорее как развлечение", char: "dima" },
+            { text: "Не задумываюсь, живу настоящим", char: "olya" }
+        ]},
+        { text: "Твой подход к решению проблем?", options: [
+            { text: "Долго анализирую, могу переживать", char: "olezha" },
+            { text: "Действую импульсивно, по ситуации", char: "ilya" },
+            { text: "Составляю план и иду к цели", char: "anton" },
+            { text: "Обсуждаю с друзьями, ищу поддержку", char: "diplomat" }
+        ]},
+        { text: "Что тебя мотивирует?", options: [
+            { text: "Желание разобраться в себе и мире", char: "olezha" },
+            { text: "Мечта стать звездой и свобода", char: "dima" },
+            { text: "Успех, власть, признание", char: "anton" },
+            { text: "Любовь, эмоции, яркие впечатления", char: "olya" }
+        ]},
+        { text: "Как ты ведёшь себя в компании?", options: [
+            { text: "Держусь в стороне, наблюдаю", char: "olezha" },
+            { text: "В центре внимания, шучу и зажигаю", char: "dima" },
+            { text: "Беру лидерство на себя", char: "anton" },
+            { text: "Флиртую и общаюсь со всеми", char: "olya" }
+        ]},
+        { text: "Твоё отношение к порядку?", options: [
+            { text: "Идеальный порядок — залог спокойствия", char: "anton" },
+            { text: "Творческий беспорядок — это про меня", char: "dima" },
+            { text: "Стараюсь поддерживать, но не всегда выходит", char: "olezha" },
+            { text: "Порядок — скучно, главное — самовыражение", char: "ilya" }
+        ]},
+        { text: "Как ты выражаешь эмоции?", options: [
+            { text: "Сдержанно, не люблю показывать чувства", char: "olezha" },
+            { text: "Ярко, громко, не стесняюсь", char: "dima" },
+            { text: "Контролирую себя, эмоции — для слабых", char: "anton" },
+            { text: "Открыто, особенно если это касается любви", char: "olya" }
+        ]},
+        { text: "Что ты думаешь о романтике?", options: [
+            { text: "Это сложно, но иногда приятно", char: "olezha" },
+            { text: "Романтика — это песни и сюрпризы", char: "dima" },
+            { text: "Романтика должна быть продуманной", char: "anton" },
+            { text: "Обожаю! Цветы, свидания, комплименты", char: "olya" }
+        ]},
+        { text: "Твой жизненный девиз?", options: [
+            { text: "Тише едешь — дальше будешь", char: "olezha" },
+            { text: "Живи быстро, умри молодым", char: "dima" },
+            { text: "Цель оправдывает средства", char: "anton" },
+            { text: "Будь собой, и все получится", char: "olya" }
+        ]},
+        { text: "Как ты относишься к риску?", options: [
+            { text: "Предпочитаю всё просчитать", char: "olezha" },
+            { text: "Риск — это моё второе имя", char: "ilya" },
+            { text: "Рискую только по необходимости", char: "anton" },
+            { text: "Иногда можно, если ради эмоций", char: "dima" }
+        ]},
+        { text: "Какая профессия тебе ближе?", options: [
+            { text: "Учёный, исследователь", char: "olezha" },
+            { text: "Музыкант, артист", char: "dima" },
+            { text: "Руководитель, политик", char: "anton" },
+            { text: "Дизайнер, модель, блогер", char: "olya" }
+        ]},
+        { text: "Твой любимый жанр фильмов?", options: [
+            { text: "Документальное кино, научная фантастика", char: "olezha" },
+            { text: "Комедии, мюзиклы, что-то лёгкое", char: "dima" },
+            { text: "Триллеры, драмы, исторические", char: "anton" },
+            { text: "Мелодрамы, романтические истории", char: "olya" }
+        ]},
+        { text: "Как ты относишься к алкоголю и тусовкам?", options: [
+            { text: "Предпочитаю трезвый образ жизни", char: "olezha" },
+            { text: "Люблю повеселиться, но знаю меру", char: "dima" },
+            { text: "Тусовки — это полезные знакомства", char: "anton" },
+            { text: "Обожаю вечеринки, это моя стихия", char: "olya" }
+        ]},
+        { text: "Что для тебя успех?", options: [
+            { text: "Понять себя и найти своё место", char: "olezha" },
+            { text: "Признание и возможность заниматься творчеством", char: "dima" },
+            { text: "Достижение поставленных целей", char: "anton" },
+            { text: "Быть счастливой и любимой", char: "olya" }
+        ]},
+        { text: "Какой ты в отношениях с близкими?", options: [
+            { text: "Заботливый, но немного отстранённый", char: "olezha" },
+            { text: "Весёлый, лёгкий на подъём", char: "dima" },
+            { text: "Защитник и опора", char: "anton" },
+            { text: "Эмоциональный, люблю обниматься", char: "olya" }
+        ]}
+    ];
+
+    const questionsContainer = document.getElementById('questionsContainer');
+    const progressFill = document.getElementById('progressFill');
+    const answeredCount = document.getElementById('answeredCount');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultBlock = document.getElementById('resultBlock');
+    const resultImageContainer = document.getElementById('resultImageContainer');
+    const resultName = document.getElementById('resultName');
+    const resultDesc = document.getElementById('resultDesc');
+    const breakdown = document.getElementById('breakdown');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let userAnswers = new Array(questions.length).fill(null);
+
+    function renderQuestions() {
+        questionsContainer.innerHTML = '';
+        questions.forEach((q, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.dataset.qindex = index;
+
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.textContent = (index + 1) + '. ' + q.text;
+            card.appendChild(questionText);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+
+            q.options.forEach((opt, optIndex) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.dataset.qindex = index;
+                optionDiv.dataset.optindex = optIndex;
+                optionDiv.setAttribute('role', 'button');
+                optionDiv.setAttribute('tabindex', '0');
+
+                const radioSpan = document.createElement('span');
+                radioSpan.className = 'radio';
+                optionDiv.appendChild(radioSpan);
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'option-text';
+                textSpan.textContent = opt.text;
+                optionDiv.appendChild(textSpan);
+
+                optionDiv.addEventListener('click', onOptionClick);
+                optionDiv.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOptionClick.call(this);
+                    }
+                });
+
+                optionsDiv.appendChild(optionDiv);
+            });
+
+            card.appendChild(optionsDiv);
+            questionsContainer.appendChild(card);
+        });
+    }
+
+    function onOptionClick() {
+        const qIndex = parseInt(this.dataset.qindex, 10);
+        const optIndex = parseInt(this.dataset.optindex, 10);
+
+        const optionsContainer = this.parentElement;
+        optionsContainer.querySelectorAll('.option').forEach(function(o) {
+            o.classList.remove('selected');
+        });
+
+        this.classList.add('selected');
+        userAnswers[qIndex] = optIndex;
+
+        const card = this.closest('.question-card');
+        if (card) card.classList.add('answered');
+
+        updateProgress();
+        checkAllAnswered();
+    }
+
+    function updateProgress() {
+        const answered = userAnswers.filter(function(a) { return a !== null; }).length;
+        const percent = (answered / questions.length) * 100;
+        progressFill.style.width = percent + '%';
+        answeredCount.textContent = answered;
+    }
+
+    function checkAllAnswered() {
+        const allAnswered = userAnswers.every(function(a) { return a !== null; });
+        submitBtn.disabled = !allAnswered;
+    }
+
+    function calculateResult() {
+        const scores = {};
+        const maxPossible = {};
+        Object.keys(characters).forEach(function(key) {
+            scores[key] = 0;
+            maxPossible[key] = 0;
+        });
+
+        questions.forEach(function(q) {
+            q.options.forEach(function(opt) {
+                if (maxPossible[opt.char] !== undefined) {
+                    maxPossible[opt.char]++;
+                }
+            });
+        });
+
+        userAnswers.forEach(function(optIndex, qIndex) {
+            if (optIndex === null) return;
+            const charKey = questions[qIndex].options[optIndex].char;
+            if (scores[charKey] !== undefined) {
+                scores[charKey]++;
+            }
+        });
+
+        const normalized = {};
+        Object.keys(characters).forEach(function(key) {
+            normalized[key] = maxPossible[key] > 0 ? scores[key] / maxPossible[key] : 0;
+        });
+
+        const sorted = Object.entries(normalized).sort(function(a, b) {
+            if (b[1] !== a[1]) return b[1] - a[1];
+            return scores[b[0]] - scores[a[0]];
+        });
+
+        return {
+            winner: sorted[0][0],
+            sorted: sorted,
+            scores: scores,
+            maxPossible: maxPossible,
+            normalized: normalized
+        };
+    }
+
+    function renderResultImage(char) {
+        resultImageContainer.innerHTML = '';
+
+        if (char.image && char.image.trim() !== '') {
+            const img = document.createElement('img');
+            img.className = 'result-image';
+            img.alt = char.name;
+            img.src = char.image;
+            img.onerror = function() {
+                // Если картинка не загрузилась — показываем эмодзи
+                resultImageContainer.innerHTML =
+                    '<div class="result-image-fallback">' + char.emoji + '</div>';
+            };
+            resultImageContainer.appendChild(img);
+        } else {
+            resultImageContainer.innerHTML =
+                '<div class="result-image-fallback">' + char.emoji + '</div>';
+        }
+    }
+
+    function showResult() {
+        if (userAnswers.includes(null)) {
+            alert('Пожалуйста, ответьте на все вопросы!');
+            return;
+        }
+
+        const result = calculateResult();
+        const char = characters[result.winner];
+
+        renderResultImage(char);
+        resultName.textContent = char.name;
+        resultDesc.textContent = char.desc;
+
+        const top3 = result.sorted.slice(0, 3).filter(function(pair) {
+            return result.normalized[pair[0]] > 0 || pair[0] === result.winner;
+        });
+
+        let html = '<div class="breakdown-title">Топ совпадений</div>';
+        top3.forEach(function(pair, i) {
+            const key = pair[0];
+            const pct = Math.round(result.normalized[key] * 100);
+            const c = characters[key];
+            html += '<div class="breakdown-row' + (key === result.winner ? ' winner' : '') + '">' +
+                    '<span>' + (i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : '🥉 ') + c.emoji + ' ' + c.name + '</span>' +
+                    '<span class="breakdown-pct">' + pct + '%</span>' +
+                    '</div>';
+        });
+        breakdown.innerHTML = html;
+
+        resultBlock.classList.add('show');
+        submitBtn.style.display = 'none';
+
+        resultBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetQuiz() {
+        userAnswers = new Array(questions.length).fill(null);
+        renderQuestions();
+        updateProgress();
+        checkAllAnswered();
+        submitBtn.style.display = 'block';
+        submitBtn.disabled = true;
+        resultBlock.classList.remove('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    submitBtn.addEventListener('click', showResult);
+    restartBtn.addEventListener('click', resetQuiz);
+
+    renderQuestions();
+    updateProgress();
+    checkAllAnswered();
+</script>
+</body>
+</html>
